@@ -12,10 +12,10 @@ import { readStoryPage, addWord } from '@/lib/progress'
 function StoryIllustration({ character }: { character: string }) {
   switch (character) {
     case 'bota':
-      return <Mascot mood="happy" size={100} />
+      return <Mascot mood="happy" size={120} />
     case 'sun':
       return (
-        <svg width="100" height="100" viewBox="0 0 100 100" aria-hidden="true">
+        <svg width="120" height="120" viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="25" fill="#F59E0B" />
           <circle cx="50" cy="50" r="20" fill="#FBBF24" />
           {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
@@ -37,7 +37,7 @@ function StoryIllustration({ character }: { character: string }) {
       )
     case 'horse':
       return (
-        <svg width="100" height="100" viewBox="0 0 100 100" aria-hidden="true">
+        <svg width="120" height="120" viewBox="0 0 100 100" aria-hidden="true">
           <ellipse cx="50" cy="60" rx="28" ry="20" fill="#8B6914" />
           <path d="M30 50 Q22 28 32 22" stroke="#8B6914" strokeWidth="12" strokeLinecap="round" fill="none" />
           <ellipse cx="28" cy="20" rx="12" ry="10" fill="#8B6914" />
@@ -55,7 +55,7 @@ function StoryIllustration({ character }: { character: string }) {
       )
     case 'dombra':
       return (
-        <svg width="100" height="100" viewBox="0 0 100 100" aria-hidden="true">
+        <svg width="120" height="120" viewBox="0 0 100 100" aria-hidden="true">
           <rect x="45" y="10" width="10" height="60" rx="5" fill="#8B6914" />
           <ellipse cx="50" cy="75" rx="22" ry="18" fill="#D4A574" />
           <ellipse cx="50" cy="73" rx="15" ry="12" fill="#E8C49A" />
@@ -72,7 +72,7 @@ function StoryIllustration({ character }: { character: string }) {
       )
     case 'stars':
       return (
-        <svg width="100" height="100" viewBox="0 0 100 100" aria-hidden="true">
+        <svg width="120" height="120" viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="48" fill="#1E3A5F" />
           {[
             { x: 30, y: 25, s: 8 },
@@ -84,17 +84,14 @@ function StoryIllustration({ character }: { character: string }) {
             { x: 65, y: 65, s: 8 },
           ].map((star, i) => (
             <g key={i} className="animate-sparkle" style={{ animationDelay: `${i * 0.3}s` }}>
-              <polygon
-                points={getStarPoints(star.x, star.y, star.s)}
-                fill="#F59E0B"
-              />
+              <polygon points={getStarPoints(star.x, star.y, star.s)} fill="#F59E0B" />
             </g>
           ))}
           <path d="M15 80 Q30 72 50 78 Q70 84 85 76" fill="none" stroke="#86EFAC" strokeWidth="2" opacity="0.3" />
         </svg>
       )
     default:
-      return <Mascot mood="idle" size={100} />
+      return <Mascot mood="idle" size={120} />
   }
 }
 
@@ -108,10 +105,12 @@ function getStarPoints(cx: number, cy: number, r: number): string {
   return points.join(' ')
 }
 
-function shuffle<T>(arr: T[]): T[] {
+function seededShuffle<T>(arr: T[], seed: number): T[] {
   const a = [...arr]
+  let s = seed
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
+    s = (s * 16807) % 2147483647
+    const j = s % (i + 1)
     ;[a[i], a[j]] = [a[j], a[i]]
   }
   return a
@@ -132,14 +131,12 @@ export default function InteractiveStoryPage() {
   const isLastPage = pageIdx === STORY_PAGES.length - 1
   const isDarkPage = currentPage.bgColor === '#1E3A5F'
 
-  // Start "Read to Me" mode
   const startReadMode = useCallback(() => {
     setReadMode(true)
     setHighlightIdx(0)
     playClick()
   }, [])
 
-  // Auto-advance highlights
   useEffect(() => {
     if (!readMode || highlightIdx < 0) return
     const words = currentPage.kazakh.split(' ')
@@ -155,17 +152,15 @@ export default function InteractiveStoryPage() {
     return () => clearTimeout(timer)
   }, [readMode, highlightIdx, currentPage.kazakh])
 
-  // Start mini-game after reading
   const startMiniGame = useCallback(() => {
     const word = currentPage.miniGameWord
-    setScrambledLetters(shuffle(word.split('')))
+    setScrambledLetters(seededShuffle(word.split(''), currentPage.id * 31 + word.length))
     setBuiltWord([])
     setMiniGameComplete(false)
     setShowMiniGame(true)
     playClick()
   }, [currentPage])
 
-  // Handle letter tap in mini-game
   const handleLetterTap = useCallback((letter: string, idx: number) => {
     const target = currentPage.miniGameWord
     const nextPos = builtWord.length
@@ -229,7 +224,7 @@ export default function InteractiveStoryPage() {
         <Mascot mood="celebrating" size={140} />
         <div className="text-center animate-bounce-in">
           <h2 className="text-3xl font-extrabold text-deep-blue">
-            {'Ertegi b\u0456tt\u0456!'}
+            {'\u0415\u0440\u0442\u0435\u0433\u0456 \u0431\u0456\u0442\u0442\u0456!'}
           </h2>
           <p className="text-lg text-deep-blue/60 mt-2">
             {"You've completed Bota's adventure!"}
@@ -238,17 +233,23 @@ export default function InteractiveStoryPage() {
         <div className="flex gap-4">
           <button
             onClick={restartStory}
-            className="px-6 py-3 rounded-2xl text-base font-bold text-white shadow-lg hover:scale-105 active:scale-95 transition-transform"
-            style={{ backgroundColor: '#F59E0B', boxShadow: '0 4px 0 #D97706' }}
+            className="px-6 py-3 rounded-2xl text-base font-bold text-white shadow-xl hover:scale-105 active:scale-95 active:translate-y-1 transition-all"
+            style={{
+              background: 'linear-gradient(135deg, #F59E0B, #D97706)',
+              boxShadow: '0 6px 0 #B45309, 0 8px 20px rgba(0,0,0,0.15)',
+            }}
           >
-            Read Again
+            {'\u049A\u0430\u0439\u0442\u0430 \u043E\u049B\u0443'}
           </button>
           <a
             href="/"
-            className="px-6 py-3 rounded-2xl text-base font-bold text-white shadow-lg hover:scale-105 active:scale-95 transition-transform inline-block"
-            style={{ backgroundColor: '#2DD4BF', boxShadow: '0 4px 0 #14B8A6' }}
+            className="px-6 py-3 rounded-2xl text-base font-bold text-white shadow-xl hover:scale-105 active:scale-95 active:translate-y-1 transition-all inline-block"
+            style={{
+              background: 'linear-gradient(135deg, #2DD4BF, #14B8A6)',
+              boxShadow: '0 6px 0 #0D9488, 0 8px 20px rgba(0,0,0,0.15)',
+            }}
           >
-            Home
+            {'\u04AE\u0439\u0433\u0435'}
           </a>
         </div>
         <RewardBurst show={showReward} onComplete={() => setShowReward(false)} />
@@ -261,7 +262,7 @@ export default function InteractiveStoryPage() {
       background: currentPage.bgColor,
       transition: 'background-color 0.6s ease',
     }}>
-      <PageHeader title={`Page ${pageIdx + 1} of ${STORY_PAGES.length}`} />
+      <PageHeader title={`${pageIdx + 1} / ${STORY_PAGES.length}`} />
 
       <div className="flex-1 flex flex-col items-center justify-center px-4 gap-4">
         {!showMiniGame ? (
@@ -272,7 +273,7 @@ export default function InteractiveStoryPage() {
             </div>
 
             {/* Story text - English */}
-            <p className={`text-center text-lg font-medium px-4 max-w-sm ${isDarkPage ? 'text-white/90' : 'text-deep-blue'}`}>
+            <p className={`text-center text-lg font-medium px-4 max-w-sm leading-relaxed ${isDarkPage ? 'text-white/90' : 'text-deep-blue'}`}>
               {currentPage.text}
             </p>
 
@@ -301,17 +302,23 @@ export default function InteractiveStoryPage() {
             <div className="flex items-center gap-3 mt-2">
               <button
                 onClick={startReadMode}
-                className="px-5 py-2.5 rounded-2xl text-sm font-bold text-white shadow-md hover:scale-105 active:scale-95 transition-transform"
-                style={{ backgroundColor: '#FB7185', boxShadow: '0 3px 0 #E11D48' }}
+                className="px-5 py-3 rounded-2xl text-sm font-bold text-white shadow-xl hover:scale-105 active:scale-95 active:translate-y-1 transition-all"
+                style={{
+                  background: 'linear-gradient(135deg, #FB7185, #E11D48)',
+                  boxShadow: '0 4px 0 #BE123C, 0 6px 16px rgba(0,0,0,0.12)',
+                }}
               >
-                Read to Me
+                {'\u041E\u049B\u0443'}
               </button>
               <button
                 onClick={startMiniGame}
-                className="px-5 py-2.5 rounded-2xl text-sm font-bold text-white shadow-md hover:scale-105 active:scale-95 transition-transform"
-                style={{ backgroundColor: '#2DD4BF', boxShadow: '0 3px 0 #14B8A6' }}
+                className="px-5 py-3 rounded-2xl text-sm font-bold text-white shadow-xl hover:scale-105 active:scale-95 active:translate-y-1 transition-all"
+                style={{
+                  background: 'linear-gradient(135deg, #2DD4BF, #14B8A6)',
+                  boxShadow: '0 4px 0 #0D9488, 0 6px 16px rgba(0,0,0,0.12)',
+                }}
               >
-                Word Game
+                {'\u0421\u04E9\u0437 \u043E\u0439\u044B\u043D\u044B'}
               </button>
             </div>
           </>
@@ -319,7 +326,7 @@ export default function InteractiveStoryPage() {
           /* Mini-game: build the word */
           <div className="flex flex-col items-center gap-6 animate-slide-up">
             <p className={`text-sm font-medium ${isDarkPage ? 'text-white/70' : 'text-deep-blue/70'}`}>
-              Build the word:
+              {'\u0421\u04E9\u0437\u0434\u0456 \u049B\u04B1\u0440\u0430\u04A3\u044B\u0437:'}
             </p>
 
             {/* Target word slots */}
@@ -360,8 +367,8 @@ export default function InteractiveStoryPage() {
             {miniGameComplete && (
               <div className="text-center animate-bounce-in">
                 <Mascot mood="celebrating" size={80} />
-                <p className={`text-lg font-bold mt-2 ${isDarkPage ? 'text-gold' : 'text-deep-blue'}`}>
-                  {'Keremет!'}
+                <p className={`text-xl font-extrabold mt-2 ${isDarkPage ? 'text-gold' : 'text-deep-blue'}`}>
+                  {'\u041A\u0435\u0440\u0435\u043C\u0435\u0442!'}
                 </p>
               </div>
             )}
@@ -375,11 +382,14 @@ export default function InteractiveStoryPage() {
           onClick={goToPrevPage}
           disabled={pageIdx === 0}
           className={`
-            w-12 h-12 rounded-full flex items-center justify-center shadow-md
-            transition-all duration-200 hover:scale-110 active:scale-95
+            w-14 h-14 rounded-full flex items-center justify-center
+            shadow-lg transition-all duration-200 hover:scale-110 active:scale-95 active:translate-y-1
             ${pageIdx === 0 ? 'opacity-30' : ''}
           `}
-          style={{ backgroundColor: 'rgba(255,255,255,0.8)' }}
+          style={{
+            backgroundColor: 'rgba(255,255,255,0.85)',
+            boxShadow: '0 4px 0 rgba(0,0,0,0.1), 0 6px 16px rgba(0,0,0,0.08)',
+          }}
           aria-label="Previous page"
         >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1E3A5F" strokeWidth="2.5" strokeLinecap="round">
@@ -392,7 +402,7 @@ export default function InteractiveStoryPage() {
           {STORY_PAGES.map((_, i) => (
             <div
               key={i}
-              className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+              className={`w-3 h-3 rounded-full transition-all duration-300 ${
                 i === pageIdx ? 'scale-125' : 'opacity-40'
               }`}
               style={{ backgroundColor: i === pageIdx ? '#F59E0B' : (isDarkPage ? 'white' : '#1E3A5F') }}
@@ -402,8 +412,11 @@ export default function InteractiveStoryPage() {
 
         <button
           onClick={miniGameComplete || !showMiniGame ? goToNextPage : startMiniGame}
-          className="w-12 h-12 rounded-full flex items-center justify-center shadow-md transition-all duration-200 hover:scale-110 active:scale-95"
-          style={{ backgroundColor: 'rgba(255,255,255,0.8)' }}
+          className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 hover:scale-110 active:scale-95 active:translate-y-1"
+          style={{
+            backgroundColor: 'rgba(255,255,255,0.85)',
+            boxShadow: '0 4px 0 rgba(0,0,0,0.1), 0 6px 16px rgba(0,0,0,0.08)',
+          }}
           aria-label="Next page"
         >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1E3A5F" strokeWidth="2.5" strokeLinecap="round">

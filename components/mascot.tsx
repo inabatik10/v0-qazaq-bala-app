@@ -17,7 +17,7 @@ export function Mascot({ mood = 'idle', size = 120, className = '' }: MascotProp
     const interval = setInterval(() => {
       setBlink(true)
       setTimeout(() => setBlink(false), 150)
-    }, 3000 + Math.random() * 2000)
+    }, 3500)
     return () => clearInterval(interval)
   }, [])
 

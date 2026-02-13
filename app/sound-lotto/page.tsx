@@ -25,14 +25,12 @@ export default function SoundLottoPage() {
   const currentRound = LOTTO_ROUNDS[roundIdx % LOTTO_ROUNDS.length]
   const targetCard = currentRound[targetIdx % currentRound.length]
 
-  // Play the target sound
   const playTargetSound = useCallback(() => {
     setSoundPlaying(true)
     playAnimalSound(targetCard.soundType)
     setTimeout(() => setSoundPlaying(false), 1000)
   }, [targetCard])
 
-  // Auto-play sound on new round
   useEffect(() => {
     if (!roundComplete && !gameComplete) {
       const timer = setTimeout(() => playTargetSound(), 500)
@@ -45,7 +43,6 @@ export default function SoundLottoPage() {
     setSelectedId(card.id)
 
     if (card.soundType === targetCard.soundType) {
-      // Correct!
       setCorrectId(card.id)
       setWrongId(null)
       setMascotMood('celebrating')
@@ -59,7 +56,6 @@ export default function SoundLottoPage() {
         setRoundComplete(true)
       }, 500)
     } else {
-      // Wrong
       setWrongId(card.id)
       setCorrectId(null)
       setMascotMood('thinking')
@@ -79,10 +75,8 @@ export default function SoundLottoPage() {
     setRoundComplete(false)
     setMascotMood('idle')
 
-    // Pick a new target from the same round
     const nextTarget = (targetIdx + 1) % currentRound.length
     if (nextTarget === 0) {
-      // Move to next round
       const nextRoundIdx = roundIdx + 1
       if (nextRoundIdx >= LOTTO_ROUNDS.length) {
         setGameComplete(true)
@@ -115,66 +109,69 @@ export default function SoundLottoPage() {
     <div className="min-h-dvh flex flex-col" style={{
       background: 'linear-gradient(180deg, #FFF1F2 0%, #FECDD3 30%, #FFF8F0 100%)',
     }}>
-      <PageHeader title="Sound Lotto" />
+      <PageHeader title={'\u0414\u044B\u0431\u044B\u0441 \u041B\u043E\u0442\u043E'} />
 
       {/* Score */}
       <div className="flex items-center justify-center gap-2 mb-2">
-        <div className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/80 shadow-md">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="#F59E0B" aria-hidden="true">
-            <polygon points="10,1 12.5,7 19,7 13.5,11 15.5,18 10,14 4.5,18 6.5,11 1,7 7.5,7" />
+        <div className="flex items-center gap-1.5 px-5 py-2 rounded-full bg-white/80 shadow-md">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="#F59E0B" aria-hidden="true">
+            <polygon points="11,1 13.5,8 21,8 15,12 17,20 11,15 5,20 7,12 1,8 8.5,8" />
           </svg>
-          <span className="text-lg font-bold text-deep-blue">{score}</span>
+          <span className="text-xl font-extrabold text-deep-blue">{score}</span>
         </div>
       </div>
 
       {gameComplete ? (
-        /* Game complete screen */
         <div className="flex-1 flex flex-col items-center justify-center gap-6 px-6">
           <Mascot mood="celebrating" size={140} />
           <div className="text-center animate-bounce-in">
             <h2 className="text-3xl font-extrabold text-deep-blue">
-              {'Tama\u0493a!'}
+              {'\u0422\u0430\u043C\u0430\u0448\u0430!'}
             </h2>
             <p className="text-lg text-deep-blue/60 mt-2">
               You matched all the sounds!
             </p>
-            <p className="text-2xl font-bold text-gold mt-2">{score} stars earned</p>
+            <p className="text-2xl font-bold text-gold mt-2">{score} {'\u0436\u04B1\u043B\u0434\u044B\u0437'} earned</p>
           </div>
           <button
             onClick={restartGame}
-            className="px-8 py-3 rounded-2xl text-lg font-bold text-white shadow-lg hover:scale-105 active:scale-95 transition-transform"
+            className="px-8 py-4 rounded-2xl text-lg font-bold text-white shadow-xl hover:scale-105 active:scale-95 active:translate-y-1 transition-all"
             style={{
-              backgroundColor: '#FB7185',
-              boxShadow: '0 4px 0 #E11D48, 0 6px 16px rgba(0,0,0,0.12)',
+              background: 'linear-gradient(135deg, #FB7185, #E11D48)',
+              boxShadow: '0 6px 0 #BE123C, 0 8px 20px rgba(0,0,0,0.15)',
             }}
           >
-            Play Again
+            {'\u049A\u0430\u0439\u0442\u0430 \u043E\u0439\u043D\u0430\u0443'}
           </button>
         </div>
       ) : (
         <>
           {/* Sound prompt */}
           <div className="flex flex-col items-center gap-2 mb-4">
-            <p className="text-sm text-deep-blue/70 font-medium">Which animal makes this sound?</p>
+            <p className="text-sm text-deep-blue/70 font-medium">
+              {'\u049A\u0430\u0439 \u0436\u0430\u043D\u0443\u0430\u0440 \u0434\u044B\u0431\u044B\u0441 \u0448\u044B\u0493\u0430\u0440\u0430\u0434\u044B?'}
+            </p>
             <button
               onClick={playTargetSound}
               className={`
-                w-16 h-16 rounded-full flex items-center justify-center
-                shadow-lg transition-all duration-200
-                hover:scale-110 active:scale-95
-                ${soundPlaying ? 'scale-110 animate-pulse' : ''}
+                w-18 h-18 rounded-full flex items-center justify-center
+                shadow-xl transition-all duration-200
+                hover:scale-110 active:scale-95 active:translate-y-1
+                ${soundPlaying ? 'scale-110' : ''}
               `}
               style={{
-                backgroundColor: '#FB7185',
-                boxShadow: '0 4px 0 #E11D48, 0 6px 16px rgba(0,0,0,0.12)',
+                width: 72,
+                height: 72,
+                background: 'linear-gradient(135deg, #FB7185, #F43F5E)',
+                boxShadow: '0 6px 0 #E11D48, 0 8px 20px rgba(0,0,0,0.15)',
               }}
               aria-label="Play sound again"
             >
-              <svg width="28" height="28" viewBox="0 0 28 28" fill="white">
-                <path d="M8 6 L22 14 L8 22 Z" />
+              <svg width="30" height="30" viewBox="0 0 30 30" fill="white" aria-hidden="true">
+                <path d="M9 6 L24 15 L9 24 Z" />
               </svg>
             </button>
-            <p className="text-xs text-deep-blue/50">Tap to hear again</p>
+            <p className="text-xs text-deep-blue/40">{'\u0422\u044B\u04A3\u0434\u0430\u0443 \u04AF\u0448\u0456\u043D \u0431\u0430\u0441\u044B\u04A3\u044B\u0437'}</p>
           </div>
 
           {/* Card grid */}
@@ -198,18 +195,17 @@ export default function SoundLottoPage() {
               ))}
             </div>
 
-            {/* Next button after correct answer */}
             {roundComplete && (
               <div className="flex justify-center mt-4">
                 <button
                   onClick={nextRound}
-                  className="px-8 py-3 rounded-2xl text-lg font-bold text-white shadow-lg hover:scale-105 active:scale-95 transition-transform animate-bounce-in"
+                  className="px-8 py-3 rounded-2xl text-lg font-bold text-white shadow-xl hover:scale-105 active:scale-95 active:translate-y-1 transition-all animate-bounce-in"
                   style={{
-                    backgroundColor: '#2DD4BF',
-                    boxShadow: '0 4px 0 #14B8A6, 0 6px 16px rgba(0,0,0,0.12)',
+                    background: 'linear-gradient(135deg, #2DD4BF, #14B8A6)',
+                    boxShadow: '0 6px 0 #0D9488, 0 8px 20px rgba(0,0,0,0.15)',
                   }}
                 >
-                  Next Sound
+                  {'\u0410\u043B\u0493\u0430 \u2192'}
                 </button>
               </div>
             )}
